@@ -50,8 +50,9 @@ public class EmployeeController {
             return ResponseEntity.badRequest().body("Email and password are required.");
         }
         Employee loggedIn = service.login(emp.getEmail(), emp.getPassword());
+        System.out.println("loggedIn:" + loggedIn);
         if (loggedIn != null) {
-            // return ResponseEntity.ok("Login successful. Welcome, " + loggedIn.getName());
+            // return ResponseEntity.ok("Login successful. Welcome, " + loggedIn.getEmail());
             return ResponseEntity.ok(loggedIn);
         }
         return ResponseEntity.status(401).body("Invalid credentials.");
@@ -74,6 +75,7 @@ public class EmployeeController {
             return ResponseEntity.badRequest().body("Invalid employee ID.");
         }
         Employee emp = service.getById(id);
+        System.out.println("emp:" + emp);
         if (emp == null) {
             return ResponseEntity.status(404).body("Employee not found.");
         }
@@ -82,32 +84,37 @@ public class EmployeeController {
 
     // Update employee
     @PutMapping("/{id}")
-    public ResponseEntity<Employee> update(@PathVariable int id, @RequestBody Employee emp) {
+    public ResponseEntity<?> update(@PathVariable int id, @RequestBody Employee emp) {
         if (id <= 0) {
             return ResponseEntity.badRequest().build();
         }
         if (emp == null || emp.getEmail() == null || emp.getName() == null) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body("Employee email and name is required.");
         }
         Employee existing = service.getById(id);
+        System.out.println("existing:" + existing);
         if (existing == null) {
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(404).body("Employee not found.");
         }
         emp.setId(id); // Ensure the ID is set
         service.update(emp);
         Employee updated = service.getById(id); // Fetch updated data
+        System.out.println("updated:" + updated);
         return ResponseEntity.ok(updated);
     }
 
     // Delete employee
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable int id) {
+    public ResponseEntity<?> delete(@PathVariable int id) {
         if (id <= 0) {
             return ResponseEntity.badRequest().body("Invalid employee ID.");
         }
+        Employee deleteUser = service.getDelete(id);
+        System.out.println("deleteUser:" + deleteUser);
         boolean result = service.delete(id);
+        System.out.println("result:" + result);
         if (result) {
-            return ResponseEntity.ok("Deleted successfully.");
+            return ResponseEntity.ok(deleteUser);
         }
         return ResponseEntity.status(404).body("Employee not found.");
     }

@@ -41,4 +41,8 @@ public class EmployeeService {
     public boolean delete(int id) {
         return dao.delete(id);
     }
+
+    public Employee getDelete(int id) {
+        return dao.getById(id);
+    }
 }
